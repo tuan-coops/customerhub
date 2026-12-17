@@ -8,13 +8,13 @@ Website quản lý khách hàng có nhu cầu học ngoại ngữ tại trung t�
 
 - Frontend: HTML5, CSS3, Bootstrap 5.3, JavaScript thuần.
 - Trao đổi dữ liệu: AJAX bằng Fetch API, phản hồi JSON, không tải lại toàn trang.
-- Backend: PHP thuần, PDO, PHP Session.
+- Backend: PHP thuần và PDO.
 - Cơ sở dữ liệu: MySQL.
 - Font chữ duy nhất: **Be Vietnam Pro**, nhóm **sans-serif**.
 
 ## 3. Hai vai trò
 
-Hệ thống có hai vai trò nghiệp vụ: Khách hàng và Admin. Khách hàng không có tài khoản; trong môi trường demo local, backend tự khởi tạo phiên Admin nên không có thao tác đăng nhập.
+Hệ thống có hai vai trò nghiệp vụ: Khách hàng và Admin. Đây là môi trường demo local nên hai trang được truy cập trực tiếp, không có thao tác đăng nhập.
 
 ### 3.1. Khách hàng – không cần đăng nhập
 
@@ -79,11 +79,11 @@ Hệ thống có hai vai trò nghiệp vụ: Khách hàng và Admin. Khách hàn
 
 **Luồng khách hàng:**
 
-`Khách hàng mở consultation.html → điền form → JavaScript kiểm tra dữ liệu → Fetch gửi POST → public-create.php xác thực CSRF và dữ liệu → PDO thêm hồ sơ lead → JSON phản hồi → trang hiện thông báo và mã yêu cầu.`
+`Khách hàng mở consultation.php → PHP tạo trang → điền form → JavaScript kiểm tra dữ liệu → Fetch gửi POST → public-create.php xác thực dữ liệu → PDO thêm hồ sơ lead → JSON phản hồi → trang hiện thông báo và mã yêu cầu.`
 
 **Luồng Admin:**
 
-`Admin mở customers.html → backend tự khởi tạo Session Admin → Fetch tải danh sách → chọn thêm/sửa/xóa → Bootstrap Modal xác nhận → PHP API kiểm tra quyền và CSRF → PDO cập nhật MySQL → JSON phản hồi → bảng tải lại bằng AJAX.`
+`Admin mở customers.php → PHP render layout → Fetch tải danh sách → chọn xem/thêm/sửa/xóa → Bootstrap Modal xác nhận → PHP API validation dữ liệu → PDO cập nhật MySQL → JSON phản hồi → bảng tải lại bằng AJAX.`
 
 #### Thiết kế giao diện module
 
@@ -103,7 +103,5 @@ Hệ thống có hai vai trò nghiệp vụ: Khách hàng và Admin. Khách hàn
 - Họ tên, số điện thoại, ngoại ngữ quan tâm là bắt buộc.
 - Số điện thoại phải đúng định dạng và không trùng.
 - Email phải đúng định dạng nếu được nhập.
-- Các API quản trị kiểm tra Session và vai trò Admin ở backend.
-- Các yêu cầu thay đổi dữ liệu phải có CSRF token.
 - SQL sử dụng PDO Prepared Statement.
 - Dữ liệu đưa ra giao diện phải được escape để chống XSS.

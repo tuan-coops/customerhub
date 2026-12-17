@@ -32,7 +32,7 @@ try {
 
     $pdo->beginTransaction();
 
-    // Bản demo tự tạo Session Admin id=1 nên database phải có user tương ứng.
+    // Dữ liệu khách hàng cần một Admin mặc định để làm người phụ trách.
     $admin = $pdo->query("SELECT id FROM users WHERE id = 1 AND role = 'admin' LIMIT 1")->fetchColumn();
     if (!$admin) {
         throw new RuntimeException('Không tìm thấy tài khoản Admin id=1. Hãy kiểm tra bảng users trước khi seed.');

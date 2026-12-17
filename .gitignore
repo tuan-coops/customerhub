@@ -1,5 +1,7 @@
 # Archive (thư mục lưu trữ dự phòng các tính năng cũ, không đẩy lên Git)
 archive/
+.runtime/
+assets/vendor/
 
 # OS temporary files
 Thumbs.db

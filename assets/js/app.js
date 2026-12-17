@@ -1,23 +1,21 @@
 'use strict';
 
-// Tiện ích dùng chung cho toàn bộ frontend.
 const App = {
-    // Token được gửi kèm các request thay đổi dữ liệu để chống CSRF.
-    csrfToken: document.querySelector('meta[name="csrf-token"]')?.content || '',
-
-    // Hàm AJAX chuẩn: gắn header, giới hạn 15 giây, đọc JSON và chuẩn hóa lỗi.
+    // Hàm gọi AJAX bằng Fetch API và chuẩn hóa lỗi trả về từ PHP.
     async request(url, options = {}) {
         const headers = new Headers(options.headers || {});
         headers.set('Accept', 'application/json');
-        if (options.method && options.method.toUpperCase() !== 'GET') {
-            headers.set('X-CSRF-Token', this.csrfToken);
-        }
 
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15000);
 
         try {
             const response = await fetch(url, { ...options, headers, signal: controller.signal });
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('Máy chủ trả về dữ liệu không đúng định dạng JSON.');
+            }
+
             const result = await response.json();
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Không thể xử lý yêu cầu.');
@@ -25,7 +23,7 @@ const App = {
             return result;
         } catch (error) {
             if (error.name === 'AbortError') {
-                throw new Error('Yêu cầu quá thời gian. Vui lòng thử lại.');
+                throw new Error('Yêu cầu quá thời gian phản hồi. Vui lòng thử lại.');
             }
             throw error;
         } finally {
@@ -33,7 +31,6 @@ const App = {
         }
     },
 
-    // Hiển thị phản hồi ngắn bằng Bootstrap Toast.
     toast(message, type = 'primary') {
         const element = document.querySelector('#appToast');
         if (!element) return;
@@ -43,14 +40,14 @@ const App = {
         bootstrap.Toast.getOrCreateInstance(element, { delay: 4000 }).show();
     },
 
-    // Mã hóa dữ liệu trước khi ghép vào innerHTML để chống XSS.
+    // Mã hóa ký tự đặc biệt chống tấn công XSS khi render dữ liệu vào DOM
     escape(value) {
         const div = document.createElement('div');
         div.textContent = value ?? '';
         return div.innerHTML;
     },
 
-    // Chỉ gọi callback sau khi người dùng ngừng thao tác, giúp giảm request tìm kiếm.
+    // Trì hoãn thực thi callback để tối ưu tìm kiếm (Debounce)
     debounce(callback, delay = 350) {
         let timer;
         return (...args) => {
@@ -59,7 +56,6 @@ const App = {
         };
     },
 
-    // Khóa nút và hiện spinner để tránh người dùng gửi lặp request.
     setButtonLoading(button, loading, label = 'Đang xử lý...') {
         if (!button) return;
         if (loading) {

@@ -1,31 +1,33 @@
-<!doctype html>
-<html lang="vi">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Quản lý khách hàng | EduCare CRM</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/style.css" rel="stylesheet">
-</head>
-<body data-page-title="Quản lý khách hàng" data-active-page="customers">
-    <!-- layout.js sẽ dựng khung trang và nạp nội dung từ #pageContent -->
-    <div id="app"></div>
+<?php
 
-    <template id="pageContent">
-        <!-- Tiêu đề trang & Nút hành động chính -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+declare(strict_types=1);
+
+require_once __DIR__ . '/includes/functions.php';
+
+$pageTitle = 'Quản lý khách hàng | EduCare CRM';
+$bodyClass = 'admin-page';
+$scripts = ['assets/js/customer-detail.js', 'assets/js/customers.js'];
+
+require __DIR__ . '/includes/partials/head.php';
+?>
+<a class="visually-hidden-focusable skip-link" href="#mainContent">Bỏ qua điều hướng</a>
+<div class="admin-layout">
+    <?php require __DIR__ . '/includes/partials/admin-navbar.php'; ?>
+
+    <main id="mainContent" class="admin-container px-3 px-md-4 py-4" tabindex="-1">
+        <!-- Tiêu đề trang -->
+        <section class="admin-page-heading" aria-labelledby="pageHeadingTitle">
             <div>
-                <h2 class="h4 fw-bold mb-1">Quản lý thông tin khách hàng</h2>
-                <p class="text-secondary small mb-0">Thực hiện đầy đủ thao tác Thêm, Xem, Sửa, Xóa và Tìm kiếm bằng AJAX.</p>
+                <h2 id="pageHeadingTitle">Khách hàng</h2>
+                <p>Danh sách nhu cầu tư vấn và tiến độ chăm sóc.</p>
             </div>
             <button class="btn btn-primary" type="button" id="createCustomerButton">
                 <i class="bi bi-person-plus-fill me-1" aria-hidden="true"></i>Thêm khách hàng
             </button>
-        </div>
+        </section>
 
         <!-- Bộ lọc & Tìm kiếm dữ liệu -->
-        <section class="panel mb-4" aria-label="Bộ lọc tìm kiếm">
+        <section class="panel filter-panel mb-4" aria-label="Bộ lọc tìm kiếm">
             <div class="row g-3 align-items-end">
                 <div class="col-12 col-md-4 col-xl-3">
                     <label class="form-label" for="keyword">Tìm kiếm</label>
@@ -38,25 +40,18 @@
                     <label class="form-label" for="typeFilter">Trạng thái tư vấn</label>
                     <select class="form-select" id="typeFilter">
                         <option value="">Tất cả trạng thái</option>
-                        <option value="lead">Tiềm năng</option>
-                        <option value="consulting">Đang tư vấn</option>
-                        <option value="high_interest">Quan tâm cao</option>
-                        <option value="appointment">Đã hẹn</option>
-                        <option value="registered">Đã đăng ký</option>
-                        <option value="no_demand">Chưa có nhu cầu</option>
-                        <option value="unreachable">Không liên hệ được</option>
+                        <?php foreach (customerTypeOptions() as $value => $label): ?>
+                            <option value="<?= e($value) ?>"><?= e($label) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-6 col-md-4 col-xl-2">
                     <label class="form-label" for="sourceFilter">Nguồn khách</label>
                     <select class="form-select" id="sourceFilter">
                         <option value="">Tất cả nguồn</option>
-                        <option>Website</option>
-                        <option>Facebook</option>
-                        <option>Zalo</option>
-                        <option>Giới thiệu</option>
-                        <option>Hotline</option>
-                        <option>Khác</option>
+                        <?php foreach (customerSourceOptions() as $value => $label): ?>
+                            <option value="<?= e($value) ?>"><?= e($label) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-6 col-md-4 col-xl-2">
@@ -85,7 +80,7 @@
         </section>
 
         <!-- Bảng danh sách khách hàng -->
-        <section class="panel" aria-label="Bảng khách hàng">
+        <section class="panel table-panel" aria-label="Bảng khách hàng">
             <div class="panel-header">
                 <div>
                     <h3 class="section-title">Danh sách hồ sơ</h3>
@@ -110,7 +105,7 @@
             </div>
 
             <!-- Phân trang bằng AJAX -->
-            <div class="d-flex justify-content-end align-items-center mt-3 pt-2">
+            <div class="d-flex justify-content-end align-items-center px-3 px-md-4 py-3 border-top">
                 <nav aria-label="Phân trang danh sách khách hàng">
                     <ul class="pagination mb-0" id="pagination"></ul>
                 </nav>
@@ -134,9 +129,7 @@
                             <input type="hidden" name="id" id="customerId">
 
                             <!-- Khối 1: Thông tin cá nhân -->
-                            <div class="form-section-title">
-                                <i class="bi bi-person me-1"></i>1. Thông tin cá nhân
-                            </div>
+                            <div class="form-section-title">Thông tin cá nhân</div>
                             <div class="row g-3 mb-4">
                                 <div class="col-md-6">
                                     <label class="form-label required" for="fullName">Họ và tên</label>
@@ -155,69 +148,65 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="occupation">Nghề nghiệp</label>
-                                    <input class="form-control" id="occupation" name="occupation" placeholder="Ví dụ: Sinh viên, Kỹ sư, Kế toán...">
+                                    <input class="form-control" id="occupation" name="occupation" maxlength="100" placeholder="Ví dụ: Sinh viên, Kỹ sư, Kế toán...">
                                 </div>
                             </div>
 
                             <!-- Khối 2: Nhu cầu đào tạo & Quản lý -->
-                            <div class="form-section-title">
-                                <i class="bi bi-journal-text me-1"></i>2. Nhu cầu đào tạo &amp; Quản trị
-                            </div>
+                            <div class="form-section-title">Nhu cầu đào tạo và quản lý</div>
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label required" for="languageInterest">Ngoại ngữ quan tâm</label>
-                                    <input class="form-control" id="languageInterest" name="language_interest" placeholder="Tiếng Anh, Tiếng Nhật, Hàn, Trung..." required>
+                                    <select class="form-select" id="languageInterest" name="language_interest" required>
+                                        <?php foreach (languageOptions() as $value => $label): ?>
+                                            <option value="<?= e($value) ?>"><?= e($label) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
                                     <div class="invalid-feedback">Vui lòng nhập ngoại ngữ.</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="learningGoal">Mục tiêu học tập</label>
-                                    <input class="form-control" id="learningGoal" name="learning_goal" placeholder="Ví dụ: IELTS 6.5, JLPT N3, Giao tiếp...">
+                                    <input class="form-control" id="learningGoal" name="learning_goal" maxlength="100" placeholder="Ví dụ: IELTS 6.5, JLPT N3, Giao tiếp...">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="currentLevel">Trình độ hiện tại</label>
-                                    <input class="form-control" id="currentLevel" name="current_level" placeholder="Mới bắt đầu, Sơ cấp, B1...">
+                                    <input class="form-control" id="currentLevel" name="current_level" maxlength="50" placeholder="Mới bắt đầu, Sơ cấp, B1...">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="preferredSchedule">Thời gian mong muốn</label>
-                                    <input class="form-control" id="preferredSchedule" name="preferred_schedule" placeholder="Tối thứ 2-4-6, cuối tuần...">
+                                    <input class="form-control" id="preferredSchedule" name="preferred_schedule" maxlength="100" placeholder="Tối thứ 2-4-6, cuối tuần...">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="learningFormat">Hình thức học</label>
                                     <select class="form-select" id="learningFormat" name="learning_format">
                                         <option value="">Chưa xác định</option>
-                                        <option value="offline">Tại trung tâm (Offline)</option>
-                                        <option value="online">Trực tuyến (Online)</option>
-                                        <option value="hybrid">Kết hợp (Hybrid)</option>
+                                        <?php foreach (learningFormatOptions() as $value => $label): ?>
+                                            <option value="<?= e($value) ?>"><?= e($label) ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="source">Nguồn khách hàng</label>
                                     <select class="form-select" id="source" name="source">
-                                        <option>Website</option>
-                                        <option>Facebook</option>
-                                        <option>Zalo</option>
-                                        <option>Giới thiệu</option>
-                                        <option>Hotline</option>
-                                        <option>Khác</option>
+                                        <?php foreach (customerSourceOptions() as $value => $label): ?>
+                                            <option value="<?= e($value) ?>"><?= e($label) ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="customerType">Trạng thái tư vấn</label>
                                     <select class="form-select" id="customerType" name="customer_type">
-                                        <option value="lead">Tiềm năng</option>
-                                        <option value="consulting">Đang tư vấn</option>
-                                        <option value="high_interest">Quan tâm cao</option>
-                                        <option value="appointment">Đã hẹn</option>
-                                        <option value="registered">Đã đăng ký</option>
-                                        <option value="no_demand">Chưa có nhu cầu</option>
-                                        <option value="unreachable">Không liên hệ được</option>
+                                        <?php foreach (customerTypeOptions() as $value => $label): ?>
+                                            <option value="<?= e($value) ?>"><?= e($label) ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="customerStatus">Trạng thái hồ sơ</label>
                                     <select class="form-select" id="customerStatus" name="status">
-                                        <option value="active">Đang hoạt động</option>
-                                        <option value="inactive">Ngừng theo dõi</option>
+                                        <?php foreach (customerStatusOptions() as $value => $label): ?>
+                                            <option value="<?= e($value) ?>"><?= e($label) ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </div>
                                 <div class="col-12">
@@ -237,6 +226,26 @@
             </div>
         </div>
 
+        <!-- Modal xem hồ sơ, lịch sử tư vấn và lịch chăm sóc -->
+        <div class="modal fade" id="customerDetailModal" tabindex="-1" aria-labelledby="customerDetailTitle" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h3 class="modal-title fs-5" id="customerDetailTitle">Chi tiết khách hàng</h3>
+                            <p class="text-secondary small mb-0" id="customerDetailSubtitle"></p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body" id="customerDetailBody">
+                        <div class="text-center py-5 text-secondary">
+                            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang tải hồ sơ...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Modal xác nhận xóa khách hàng -->
         <div class="modal fade" id="deleteCustomerModal" tabindex="-1" aria-labelledby="deleteCustomerTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -246,31 +255,40 @@
                     </div>
                     <div class="modal-body text-center pt-0 px-4">
                         <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger mb-3" style="width: 52px; height: 52px; font-size: 1.5rem;">
-                            <i class="bi bi-trash3"></i>
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
                         </div>
                         <h3 class="modal-title fs-5 mb-2" id="deleteCustomerTitle">Xác nhận xóa hồ sơ</h3>
                         <p class="text-secondary mb-3">
                             Bạn có chắc chắn muốn xóa hồ sơ khách hàng <strong class="text-dark" id="deleteCustomerName"></strong>?
                         </p>
                         <div class="alert alert-warning py-2 small mb-0 text-start">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
                             Hành động này sẽ xóa vĩnh viễn dữ liệu khỏi hệ thống và không thể hoàn tác.
                         </div>
                     </div>
                     <div class="modal-footer border-0 justify-content-center pb-4">
                         <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Hủy</button>
                         <button type="button" class="btn btn-danger px-4" id="confirmDeleteButton">
-                            <i class="bi bi-trash3 me-1"></i>Xóa vĩnh viễn
+                            <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Xóa vĩnh viễn
                         </button>
                     </div>
                 </div>
             </div>
         </div>
-    </template>
+    </main>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/js/app.js"></script>
-    <script src="assets/js/layout.js"></script>
-    <script src="assets/js/customers.js"></script>
-</body>
-</html>
+<?php
+require __DIR__ . '/includes/partials/toast.php';
+?>
+<script>
+window.CustomerConfig = <?= json_encode([
+    'types' => customerTypeOptions(),
+    'sources' => customerSourceOptions(),
+    'formats' => learningFormatOptions(),
+    'statuses' => customerStatusOptions(),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+</script>
+<?php
+require __DIR__ . '/includes/partials/footer.php';
+?>

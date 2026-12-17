@@ -66,16 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
             : '<i class="bi bi-send-fill" aria-hidden="true"></i>';
     }
 
-    async function ensureCsrfToken() {
-        if (App.csrfToken) return;
-        const response = await fetch('api/auth/csrf.php', { headers: { Accept: 'application/json' } });
-        const result = await response.json();
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || 'Không thể khởi tạo phiên trò chuyện.');
-        }
-        App.csrfToken = result.data.csrf_token;
-    }
-
     // Gửi câu hỏi đến backend PHP bằng AJAX Fetch API
     async function answer(question) {
         const cleanQuestion = question.trim();
@@ -87,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const loadingMessage = addMessage('Đang trả lời…', 'bot', 'chatbot-message-loading');
 
         try {
-            await ensureCsrfToken();
             const result = await App.request('api/chatbot/message.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

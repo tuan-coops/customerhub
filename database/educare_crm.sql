@@ -1,7 +1,5 @@
--- CẢNH BÁO: Script cài đặt mới hoàn toàn, dòng dưới sẽ xóa database cũ.
-DROP DATABASE IF EXISTS educare_crm;
 -- utf8mb4 lưu đầy đủ tiếng Việt và ký tự Unicode.
-CREATE DATABASE educare_crm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS educare_crm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE educare_crm;
 
 -- Khách hàng sử dụng trang công khai và không có tài khoản.

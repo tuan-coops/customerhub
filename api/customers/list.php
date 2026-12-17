@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../config/database.php';
-requireRole(['admin']);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    jsonResponse(false, 'Phương thức không được hỗ trợ.', null, 405);
+}
 
 try {
     $page = max(1, (int) ($_GET['page'] ?? 1));
@@ -15,7 +17,8 @@ try {
     $status = clean($_GET['status'] ?? 'active');
     $source = clean($_GET['source'] ?? '');
     $sort = clean($_GET['sort'] ?? 'updated_desc');
-    // Ghép điều kiện động theo bộ lọc nhưng luôn truyền giá trị qua PDO parameters.
+
+    // Ghép điều kiện tìm kiếm và lọc dữ liệu qua PDO parameters
     $conditions = ['1 = 1'];
     $params = [];
 
@@ -38,7 +41,8 @@ try {
         default => 'c.updated_at DESC',
     };
     $where = implode(' AND ', $conditions);
-    // Đếm tổng trước để tính số trang, sau đó mới lấy đúng lát dữ liệu LIMIT/OFFSET.
+
+    // Tính toán phân trang
     $count = db()->prepare("SELECT COUNT(*) FROM customers c WHERE {$where}");
     $count->execute($params);
     $total = (int) $count->fetchColumn();
@@ -46,11 +50,26 @@ try {
     $page = min($page, $totalPages);
     $offset = ($page - 1) * $perPage;
 
-    $sql = "SELECT c.id, c.customer_code, c.full_name, c.phone_number, c.email, c.learning_goal, c.language_interest, c.source, c.customer_type, c.status, c.updated_at, u.full_name AS admin_name FROM customers c LEFT JOIN users u ON u.id = c.assigned_staff_id WHERE {$where} ORDER BY {$orderBy} LIMIT {$perPage} OFFSET {$offset}";
+    $sql = "SELECT c.id, c.customer_code, c.full_name, c.phone_number, c.email,
+                   c.learning_goal, c.language_interest, c.source, c.customer_type,
+                   c.status, c.updated_at, u.full_name AS admin_name
+            FROM customers c
+            LEFT JOIN users u ON u.id = c.assigned_staff_id
+            WHERE {$where}
+            ORDER BY {$orderBy}
+            LIMIT {$perPage} OFFSET {$offset}";
+
     $statement = db()->prepare($sql);
     $statement->execute($params);
 
-    jsonResponse(true, '', ['customers' => $statement->fetchAll(), 'pagination' => ['page' => $page, 'total_pages' => $totalPages, 'total_records' => $total]]);
+    jsonResponse(true, '', [
+        'customers' => $statement->fetchAll(),
+        'pagination' => [
+            'page' => $page,
+            'total_pages' => $totalPages,
+            'total_records' => $total
+        ]
+    ]);
 } catch (Throwable $exception) {
     error_log($exception->getMessage());
     jsonResponse(false, 'Không thể tải danh sách khách hàng.', null, 500);

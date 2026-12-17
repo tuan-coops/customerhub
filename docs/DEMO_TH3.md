@@ -11,7 +11,7 @@
 |---|---|
 | **1. Đầy đủ CRUD** | Thiết kế module trọng tâm **Quản lý thông tin khách hàng**: Thêm (Create), Xem (Read/Search), Sửa (Update), Xóa (Delete). |
 | **2. Sử dụng AJAX thuần** | Mọi thao tác CRUD, tìm kiếm, lọc, phân trang, chat tư vấn đều dùng native **Fetch API**, gửi/nhận JSON/FormData mà **không tải lại trang**. |
-| **3. Có 2 vai trò** | **Khách hàng**: Truy cập trang công khai `consultation.html`, đăng ký tư vấn, chat tư vấn, xem bản đồ & fanpage (không cần tài khoản).<br>**Admin**: Truy cập `customers.html`, tự động nhận quyền phiên quản trị để thực hiện CRUD (không cần form đăng nhập). |
+| **3. Có 2 vai trò** | **Khách hàng**: Truy cập trang công khai `consultation.php`, đăng ký tư vấn, chat tư vấn, xem bản đồ & fanpage (không cần tài khoản).<br>**Admin**: Truy cập `customers.php`, tự động nhận quyền phiên quản trị để thực hiện CRUD (không cần form đăng nhập). |
 | **4. Thông tin liên hệ đã nhúng** | Nhúng bản đồ **Google Maps iframe** và **Facebook Fanpage iframe** chính thức của trung tâm. |
 | **5. Chatbot tư vấn tự động** | Tích hợp **Chatbot tư vấn tự động (Rule-based / Keyword matching)** trực tiếp qua backend PHP, hỗ trợ giải đáp 24/7 về khóa học, học phí, lịch học, chạy mượt mà offline không cần phụ thuộc API key bên ngoài. |
 | **6. Font chữ Sans-serif** | Sử dụng font **Be Vietnam Pro** chuẩn tiếng Việt, giao diện hiện đại, chuẩn Responsive trên cả PC và Mobile. |
@@ -20,8 +20,8 @@
 
 ## II. Kịch bản Demo 4 bước tự tin lấy điểm cao
 
-### Bước 1: Khách hàng vào trang công khai (`consultation.html`)
-- **URL:** `http://127.0.0.1:8000/consultation.html`
+### Bước 1: Khách hàng vào trang công khai (`consultation.php`)
+- **URL:** `http://127.0.0.1:8000/consultation.php`
 - **Hành động trình bày:**
   1. Giới thiệu giao diện trung tâm ngoại ngữ EduCare: các khóa học (IELTS, TOEIC, Tiếng Nhật, Hàn, Trung), quy trình tư vấn và câu hỏi thường gặp FAQ.
   2. Cuộn xuống xem **Bản đồ Google Maps** chỉ đường đến trung tâm và **Fanpage Facebook** được nhúng trực tiếp bằng iframe.
@@ -35,10 +35,10 @@
 
 ---
 
-### Bước 2: Admin mở trang Quản lý khách hàng (`customers.html`)
+### Bước 2: Admin mở trang Quản lý khách hàng (`customers.php`)
 - **Hành động:** Bấm nút **"Quản trị Khách hàng"** ở góc phải thanh navbar trên cùng.
 - **Điểm nhấn:**
-  - Không cần gõ tài khoản/mật khẩu rườm rà (Backend tự động cấp phiên Admin qua `includes/auth.php`).
+  - Không cần gõ tài khoản/mật khẩu; đây là bản demo chạy trực tiếp trên máy local.
   - Giao diện Admin chuyên nghiệp, bảng danh sách khách hàng dàn trang rộng rãi, hiện đại.
   - Khách hàng vừa đăng ký ở Bước 1 lập tức xuất hiện ngay đầu bảng danh sách.
 
@@ -75,8 +75,8 @@
 
 ### 2. Hai vai trò Khách hàng và Admin hoạt động ra sao khi không có đăng nhập?
 > **Trả lời:**
-> - **Khách hàng:** Vào trang `consultation.html` để xem thông tin, gửi yêu cầu tư vấn, chat tư vấn. Họ chỉ có quyền tạo yêu cầu tư vấn (`public-create.php`), không thể xem danh sách hoặc can thiệp dữ liệu của người khác.
-> - **Admin:** Vào trang `customers.html`. Để thuận tiện cho việc chấm bài và demo cục bộ, backend tự động khởi tạo Session Admin thông qua hàm `ensureAutoAdminSession()` trong `includes/auth.php`. Nhờ đó, Admin có đầy đủ quyền Thêm, Xem, Sửa, Xóa trên toàn bộ hồ sơ khách hàng.
+> - **Khách hàng:** Vào trang `consultation.php` để xem thông tin, gửi yêu cầu tư vấn và chat tư vấn.
+> - **Admin:** Vào trang `customers.php`. PHP tạo layout trước khi trả HTML về trình duyệt. JavaScript chỉ xử lý AJAX và cập nhật giao diện.
 
 ### 3. Chatbot tư vấn được thiết kế theo nguyên lý nào?
 > **Trả lời:** Chatbot tư vấn được xây dựng theo mô hình **Rule-based / Keyword matching** (so khớp từ khóa quy tắc nghiệp vụ). Khi khách hàng đặt câu hỏi, JavaScript gửi request AJAX đến `api/chatbot/message.php`. Backend PHP chuẩn hóa câu hỏi và phân tích các nhóm từ khóa (khóa học, học phí, lịch học, hình thức học, địa chỉ, mất gốc...) để đưa ra câu trả lời chuẩn xác. Ưu điểm là phản hồi tức thì, bảo mật, hoạt động hoàn toàn ổn định offline mà không lo lỗi kết nối dịch vụ bên ngoài.

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/functions.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -10,7 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $data = requestData();
-verifyCsrf($data);
 
 $message = clean($data['message'] ?? '');
 
@@ -21,10 +19,7 @@ if (mb_strlen($message) > 500) {
     jsonResponse(false, 'Câu hỏi không được dài quá 500 ký tự.', null, 422);
 }
 
-/**
- * Chatbot tư vấn quy tắc (Rule-based / Keyword matching).
- * Phân tích nội dung câu hỏi và phản hồi thông tin phù hợp theo nghiệp vụ trung tâm.
- */
+// Chatbot rule-based: Phân tích từ khóa câu hỏi và phản hồi thông tin nghiệp vụ
 $text = mb_strtolower($message, 'UTF-8');
 
 function containsAny(string $haystack, array $needles): bool
@@ -106,7 +101,7 @@ elseif (containsAny($text, ['mất gốc', 'chưa biết gì', 'mới bắt đ�
 elseif (containsAny($text, ['cảm ơn', 'thank', 'tạm biệt', 'bye', 'ok', 'được rồi', 'hay quá'])) {
     $reply = "Cảm ơn bạn đã quan tâm đến EduCare! Chúc bạn sớm đạt được mục tiêu ngoại ngữ của mình. Nếu có bất kỳ thắc mắc nào khác, bạn cứ gửi tin nhắn cho mình nhé!";
 }
-// 15. Mặc định (Fallback)
+// 15. Mặc định
 else {
     $reply = "EduCare là trung tâm đào tạo Tiếng Anh, Tiếng Nhật, Tiếng Hàn và Tiếng Trung với lịch học linh hoạt và hỗ trợ test đầu vào miễn phí. Bạn có thể hỏi mình về 'khóa học', 'học phí', 'lịch học', 'địa chỉ', hoặc điền thông tin vào biểu mẫu tư vấn ở trên để chuyên viên liên hệ trực tiếp nhé!";
 }

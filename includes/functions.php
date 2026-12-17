@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/customer-options.php';
+
 // Chuẩn hóa mọi phản hồi API theo cấu trúc: success, message và data.
 function jsonResponse(bool $success, string $message = '', mixed $data = null, int $status = 200): never
 {
@@ -34,28 +36,32 @@ function clean(?string $value): string
     return trim((string) $value);
 }
 
+function validateMaxLengths(array $fields): void
+{
+    foreach ($fields as $field) {
+        [$label, $value, $maxLength] = $field;
+        if (mb_strlen((string) $value, 'UTF-8') > $maxLength) {
+            jsonResponse(false, "{$label} không được dài quá {$maxLength} ký tự.", null, 422);
+        }
+    }
+}
+
 function e(?string $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-// Mỗi session có một token ngẫu nhiên dùng để bảo vệ request thay đổi dữ liệu.
-function csrfToken(): string
+function defaultAdmin(PDO $pdo): array
 {
-    if (empty($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $admin = $pdo->query(
+        "SELECT id, full_name FROM users WHERE role = 'admin' AND status = 'active' ORDER BY id LIMIT 1"
+    )->fetch();
+
+    if (!$admin) {
+        throw new RuntimeException('Chưa có tài khoản quản trị hoạt động.');
     }
 
-    return $_SESSION['csrf_token'];
-}
-
-// Từ chối request nếu token gửi lên không khớp token trong PHP Session.
-function verifyCsrf(array $data): void
-{
-    $token = $data['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', (string) $token)) {
-        jsonResponse(false, 'Phiên làm việc không hợp lệ. Vui lòng tải lại trang.', null, 419);
-    }
+    return $admin;
 }
 
 // Sinh mã theo mẫu KH + YYYYMM + số thứ tự 4 chữ số.
@@ -72,16 +78,7 @@ function generateCustomerCode(PDO $pdo): string
 
 function customerTypeLabel(?string $type): string
 {
-    return match ($type) {
-        'lead' => 'Tiềm năng',
-        'consulting' => 'Đang tư vấn',
-        'high_interest' => 'Quan tâm cao',
-        'appointment' => 'Đã hẹn',
-        'registered' => 'Đã đăng ký',
-        'no_demand' => 'Không có nhu cầu',
-        'unreachable' => 'Không liên hệ được',
-        default => (string) $type,
-    };
+    return customerTypeOptions()[(string) $type] ?? (string) $type;
 }
 
 // Ghi một sự kiện vào Timeline vòng đời của khách hàng.

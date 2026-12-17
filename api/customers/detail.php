@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../config/database.php';
-requireRole(['admin']);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    jsonResponse(false, 'Phương thức không được hỗ trợ.', null, 405);
+}
 
 // ID khách hàng được lấy từ query string: detail.php?id=...
 $id = max(0, (int) ($_GET['id'] ?? 0));
@@ -47,10 +49,22 @@ try {
     );
     $statement->execute(['id' => $id]);
 
+    $followups = $statement->fetchAll();
+
+    $statement = db()->prepare(
+        'SELECT a.*, u.full_name AS admin_name
+         FROM customer_activities a
+         LEFT JOIN users u ON u.id = a.user_id
+         WHERE a.customer_id = :id
+         ORDER BY a.created_at DESC'
+    );
+    $statement->execute(['id' => $id]);
+
     jsonResponse(true, '', [
         'customer' => $customer,
         'interactions' => $interactions,
-        'followups' => $statement->fetchAll(),
+        'followups' => $followups,
+        'activities' => $statement->fetchAll(),
     ]);
 } catch (Throwable $exception) {
     error_log($exception->getMessage());

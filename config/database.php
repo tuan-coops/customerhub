@@ -8,6 +8,12 @@ const DB_NAME = 'educare_crm';
 const DB_USER = 'root';
 const DB_PASS = '123456';
 
+function dbPort(): int
+{
+    $port = getenv('EDUCARE_DB_PORT');
+    return $port !== false && ctype_digit($port) ? (int) $port : DB_PORT;
+}
+
 function dbUser(): string
 {
     $user = getenv('EDUCARE_DB_USER');
@@ -20,11 +26,7 @@ function dbPassword(): string
     return ($password !== false && $password !== '') ? $password : DB_PASS;
 }
 
-/**
- * Tạo một kết nối PDO dùng lại trong suốt vòng đời của request.
- * Tự động thử mật khẩu cấu hình, nếu máy khác dùng XAMPP mặc định (mật khẩu trống)
- * hệ thống sẽ tự động kết nối bằng mật khẩu trống mà không gây lỗi.
- */
+// Kết nối PDO MySQL, tự động thử mật khẩu cấu hình hoặc mật khẩu trống (XAMPP mặc định)
 function db(): PDO
 {
     static $pdo = null;
@@ -42,13 +44,13 @@ function db(): PDO
     foreach ($passwordsToTry as $pass) {
         try {
             $pdo = new PDO(
-                'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+                'mysql:host=' . DB_HOST . ';port=' . dbPort() . ';dbname=' . DB_NAME . ';charset=utf8mb4',
                 dbUser(),
                 $pass,
                 [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                    PDO::ATTR_EMULATE_PREPARES => false,
+                    PDO::ATTR_EMULATE_PREPARES   => false,
                 ]
             );
             return $pdo;
